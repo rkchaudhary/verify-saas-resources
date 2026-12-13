@@ -39,7 +39,7 @@
                 ]
             },
             "input": {
-                "inputData": "statements:\n- context: hostname := \"https://\"+ ctx.__tenantid\n- context: tokenEndpoint := context.hostname + \"/oauth2/token\"\n- context: clientId := \"<client_id>\"\n- context: secret := \"<client_secret>\"\n- context: bearerToken := oauth.GetBearerToken(context.tokenEndpoint, context.clientId, context.secret)\n- return: >\n        {\n            \"bearerToken\": context.bearerToken,\n            \"hostname\": context.hostname\n        }\n"
+                "inputData": "statements:\n- context: hostname := \"https://\"+ ctx.__tenantid\n- context: tokenEndpoint := context.hostname + \"/oauth2/token\"\n- context: clientId := \"<clientId>\"\n- context: secret := \"<secret>\"\n- context: bearerToken := oauth.GetBearerToken(context.tokenEndpoint, context.clientId, context.secret)\n- return: >\n        {\n            \"bearerToken\": context.bearerToken,\n            \"hostname\": context.hostname\n        }\n"
             },
             "output": [
                 "JSON"
@@ -67,7 +67,7 @@
                 ]
             },
             "input": {
-                "inputData": "statements:\n- context: bearerTokenFormatted := \"Bearer \" + ctx.bearerToken\n- context: validateInviteEndpoint := context.hostname + \"/gta/v1.0/usc/user/invitation/\" + ctx.uscTrxId + \"/validator\"\n- context: payload := \"{\\\"otp\\\":\\\"\" + ctx.factorTrnxId + \"\\\"}\"\n- context: response := hc.Post(context.validateInviteEndpoint,{\"Authorization\":context.bearerTokenFormatted,\"Content-Type\":\"application/json\"},context.payload)\n- context: statusCode := context.response.statusCode\n- context: isInviteValid := context.statusCode.matches(\"200\")\n\n- return: >\n        {\n            \"isInviteValid\": context.isInviteValid\n        }\n\n"
+                "inputData": "statements:\n- context: bearerTokenFormatted := \"Bearer \" + ctx.bearerToken\n- context: validateInviteEndpoint := context.hostname + \"/gta/v1.0/usc/user/invitation/\" + ctx.uscTrxId + \"/validator\"\n- context: payload := \"{\\\"otp\\\":\\\"\" + ctx.factorTrnxId + \"\\\"}\"\n- context: response := hc.Post(context.validateInviteEndpoint,{\"Authorization\":context.bearerTokenFormatted,\"Content-Type\":\"application/json\"},context.payload)\n- context: statusCode := context.response.statusCode\n- context: isInviteValid := context.statusCode.matches(\"200\")\n- context: targetUrl := \"\"\n- if:\n    match: context.isInviteValid && has(context.response.responseBody.targetUrl)\n    block:\n      - context: targetUrl := context.response.responseBody.targetUrl\n\n- return: >\n        {\n            \"isInviteValid\": context.isInviteValid,\n            \"targetUrl\": context.targetUrl\n        }\n\n"
             },
             "output": [
                 "JSON"
@@ -84,7 +84,7 @@
                 {
                     "next": {
                         "node": "node-6-UserForm",
-                        "connectionLabel": "Valid Invitation",
+                        "connectionLabel": "Valid User Invite",
                         "connectionWayPoints": [
                             {
                                 "x": 604,
@@ -121,7 +121,7 @@
                 {
                     "next": {
                         "node": "node-5-Page",
-                        "connectionLabel": "Invalid Invitation",
+                        "connectionLabel": "Invalid User Invite",
                         "connectionWayPoints": [
                             {
                                 "x": 628,
@@ -152,16 +152,12 @@
                 "node": "node-9-End",
                 "connectionWayPoints": [
                     {
-                        "x": 722.149965083799,
-                        "y": 551.0040153631285
+                        "x": 628.149965083799,
+                        "y": 513.0040153631285
                     },
                     {
-                        "x": 722.149965083799,
-                        "y": 649.0040153631285
-                    },
-                    {
-                        "x": 375.0432960893854,
-                        "y": 649.0040153631285
+                        "x": 453.0432960893854,
+                        "y": 513.0040153631285
                     }
                 ]
             },
@@ -180,14 +176,14 @@
             "id": "node-6-UserForm",
             "name": "Collect UserInfo",
             "next": {
-                "node": "node-11-Function",
+                "node": "node-13-Function",
                 "connectionWayPoints": [
                     {
                         "x": -84.56145251396651,
                         "y": 160.59200418994413
                     },
                     {
-                        "x": -3.822191027248934,
+                        "x": 138.10811195986776,
                         "y": 160.59200418994413
                     }
                 ]
@@ -234,15 +230,19 @@
             "id": "node-8-Function",
             "name": "Complete Invitation",
             "next": {
-                "node": "node-13-Function",
+                "node": "node-10-Redirect",
                 "connectionWayPoints": [
                     {
                         "x": 60.33784987458671,
                         "y": 409.2287224945844
                     },
                     {
-                        "x": -103.56145251396651,
+                        "x": -178.56145251396651,
                         "y": 409.2287224945844
+                    },
+                    {
+                        "x": -178.56145251396651,
+                        "y": 475.0040153631285
                     }
                 ]
             },
@@ -262,153 +262,70 @@
             "id": "node-9-End",
             "name": "End",
             "position": {
-                "x": 249.04329608938542,
-                "y": 629.0040153631285
+                "x": 327.0432960893854,
+                "y": 493.00401536312853
             },
             "taskType": "End"
         },
         {
             "id": "node-10-Redirect",
-            "name": "Redirect to Target URL",
+            "name": "Redirect to homepage",
             "next": {
                 "node": "node-9-End",
                 "connectionWayPoints": [
                     {
-                        "x": -103.56145251396651,
-                        "y": 649.0040153631285
+                        "x": -84.56145251396651,
+                        "y": 513.0040153631285
                     },
                     {
-                        "x": 249.04329608938542,
-                        "y": 649.0040153631285
+                        "x": 327.0432960893854,
+                        "y": 513.0040153631285
                     }
                 ]
             },
             "input": {
-                "redirectUrl": "${S(workflow_context).prop(\"target_url\").stringValue()}",
+                "redirectUrl": "${S(workflow_context).prop(\"targetUrl\").stringValue()}",
                 "actionRequired": false
             },
             "position": {
-                "x": -291.5614525139665,
-                "y": 611.0040153631285
+                "x": -272.5614525139665,
+                "y": 475.0040153631285
             },
             "taskType": "Redirect"
         },
         {
-            "id": "node-11-Function",
-            "name": "Validate UserInfo",
-            "next": {
-                "node": "node-12-ConditionPoint",
-                "connectionWayPoints": [
-                    {
-                        "x": 184.17780897275105,
-                        "y": 160.59200418994413
-                    },
-                    {
-                        "x": 436.10811195986776,
-                        "y": 160.59200418994413
-                    }
-                ]
-            },
-            "input": {
-                "inputData": "statements:\n- context: bearerTokenFormatted := \"Bearer \" + ctx.bearerToken\n- context: validateInviteEndpoint := context.hostname + \"/gta/v1.0/usc/user/invitation/\" + ctx.uscTrxId\n\n# Make API call to get invitation details\n- context: response := hc.GetAsJson(context.validateInviteEndpoint,{\"Authorization\":context.bearerTokenFormatted,\"Content-Type\":\"application/json\", \"Accept\":\"application/json\"})\n\n# Extract email from invitation\n- context: emailId_invite := context.response.email\n\n# Get email provided by user in the form (from profileUserData.payload.userData.3)\n- context: emailId_user := context.profileUserData.payload.userData[\"3\"]\n\n# Check if emails match (case-sensitive)\n- context: is_user_valid := context.emailId_invite == context.emailId_user\n\n# Return result with email match status\n- return: >\n          {\n          \"is_user_valid\": context.is_user_valid,\n          \"invite_email\": context.emailId_invite,\n          \"user_email\": context.emailId_user\n          }\n"
-            },
-            "output": [
-                "JSON"
-            ],
-            "position": {
-                "x": -3.822191027248934,
-                "y": 122.59200418994413
-            },
-            "taskType": "Function"
-        },
-        {
-            "id": "node-12-ConditionPoint",
-            "branches": [
-                {
-                    "next": {
-                        "node": "node-7-CreateUser",
-                        "connectionLabel": "Valid User",
-                        "connectionWayPoints": [
-                            {
-                                "x": 460.10811195986776,
-                                "y": 184.59200418994413
-                            },
-                            {
-                                "x": 460.10811195986776,
-                                "y": 371.2287224945844
-                            }
-                        ]
-                    },
-                    "condition": {
-                        "type": "basic",
-                        "condition": [
-                            {
-                                "@context.is_user_valid@": [
-                                    {
-                                        "op": "isTrue",
-                                        "vl": ""
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                },
-                {
-                    "next": {
-                        "node": "node-5-Page",
-                        "connectionLabel": "Invalid User",
-                        "connectionWayPoints": [
-                            {
-                                "x": 484.10811195986776,
-                                "y": 160.59200418994413
-                            },
-                            {
-                                "x": 722.149965083799,
-                                "y": 160.59200418994413
-                            },
-                            {
-                                "x": 722.149965083799,
-                                "y": 475.0040153631285
-                            }
-                        ]
-                    }
-                }
-            ],
-            "position": {
-                "x": 436.10811195986776,
-                "y": 136.59200418994413
-            },
-            "taskType": "ConditionPoint"
-        },
-        {
             "id": "node-13-Function",
-            "name": "Build Target URL",
+            "name": "Update Email From Invitation",
             "next": {
-                "node": "node-10-Redirect",
+                "node": "node-7-CreateUser",
                 "connectionWayPoints": [
                     {
-                        "x": -197.56145251396651,
-                        "y": 447.2287224945844
+                        "x": 326.10811195986776,
+                        "y": 160.59200418994413
                     },
                     {
-                        "x": -197.56145251396651,
-                        "y": 611.0040153631285
+                        "x": 460.10811195986776,
+                        "y": 160.59200418994413
+                    },
+                    {
+                        "x": 460.10811195986776,
+                        "y": 371.2287224945844
                     }
                 ]
             },
             "input": {
-                "inputData": "statements:\n# Use target_url from ctx if present and non-empty, otherwise fall back to hostname + \"/usc\"\n- context: \"targetUrl := has(ctx.target_url) && ctx.target_url != '' ? ctx.target_url : context.hostname + '/usc'\"\n\n- return: >\n    {\n      \"target_url\": context.targetUrl\n    }"
+                "inputData": "statements:\n# Step 1: Fetch the invitation and extract the email (same logic as PrePopulateEmailFromInvitation)\n- context: bearerTokenFormatted := \"Bearer \" + ctx.bearerToken\n- context: uscId := ctx.uscTrxId\n- context: invitationEndpoint := context.hostname + \"/gta/v1.0/usc/user/invitation/\" + context.uscId\n\n- context: >\n    response := hc.GetAsJson(\n      context.invitationEndpoint,\n      {\"Authorization\":context.bearerTokenFormatted,\"Content-Type\":\"application/json\", \"Accept\":\"application/json\"}\n    )\n\n- context: updatedEmail := context.response.email\n\n# Step 2: Set the email (attribute id \"3\") in userFormData.userData and return the updated userFormData\n- if:\n    match: has(ctx.userFormData.userData)\n    block:\n      - context: updatedDataWithEmail := ctx.userFormData.userData.put(\"3\", context.updatedEmail)\n      - statement: ctx.put('userFormData.userData', context.updatedDataWithEmail)\n      - context: payload := {}.put('userFormData', ctx.userFormData)\n      - return: context.payload\n\n# Made with Bob\n"
             },
             "output": [
                 "JSON"
             ],
             "position": {
-                "x": -291.5614525139665,
-                "y": 371.2287224945844
+                "x": 138.10811195986776,
+                "y": 122.59200418994413
             },
             "taskType": "Function"
         }
     ],
     "reference": "cloud_directory_user_invitation_onboarding",
-    "propertiesSchemaVersion": 5
+    "propertiesSchemaVersion": 5.3
 }
